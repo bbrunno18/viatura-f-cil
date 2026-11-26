@@ -1,89 +1,64 @@
-# Easy Patrol
+<div align="center">
 
-preciso criar um aplicativo que rode pelo celular Essas são as informações que preciso que contenha. Quero que tenha uma planilha como banco de dados para quando o chefe quiser ter acesso as informações gerais das quatro viaturas.
-Crie um nome para o aplicativo.
-*Para Registro de Utilização da Viatura*
-Coloque as tres viaturas como opção de uso: 
-1 - MITSUBISHI L200 TRITON SPORT GLS - PRETA
-1 - MITSUBISHI L200 TRITON SPORT GLS - BRANCA
-1 - CITROËN C4 LOUNGE - PRETO 
-1 - YARIS - BRANCO
+# 🚓 Viatura Fácil (Easy Patrol)
 
-*1- Cadastro de Condutores:*
+### Gestão de frota pelo celular. Cada viatura, cada saída e cada gasto sob controle.
 
-CPF:
+![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TanStack](https://img.shields.io/badge/TanStack_Start-FF4154?style=for-the-badge)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
 
-Nome:
+</div>
 
-*2- Registro de Utilização da Viatura;*
+## 💡 O problema que ele resolve
 
-*Saída da viatura:*
+Planilhas soltas, papel no porta-luvas, ninguém sabe quem está com qual carro e as multas aparecem sem culpado. O **Viatura Fácil** troca isso por um aplicativo que o condutor abre no próprio celular.
 
-Data da saída
+## ✨ Funcionalidades
 
-Condutor (CPF/Nome)
+| Módulo | O que faz |
+|---|---|
+| 🚗 **Viaturas** | Cadastro da frota e quais veículos estão disponíveis agora |
+| 📤 **Saída e retorno** | O condutor registra a saída e a devolução, com o histórico completo de uso |
+| 👤 **Condutores** | Cadastro e controle de quem pode dirigir |
+| ⛽ **Abastecimentos** | Registro de cada abastecimento |
+| 🔧 **Manutenção** | Controle das revisões e dos reparos |
+| ⚠️ **Incidentes e multas** | Ocorrências e infrações ligadas ao condutor e ao veículo |
+| 📅 **Reservas** | Agendamento antecipado de viaturas |
+| 🗺️ **Mapa** | Localização usando o GPS do celular do condutor (Leaflet) |
+| 📷 **QR Code** | Leitura de código para identificar a viatura |
+| 📊 **Dashboard e relatórios** | Visão geral da frota e relatórios em PDF |
+| 🔍 **Auditoria** | Trilha de quem fez o quê e quando |
 
-Viatura
+## 🧱 Tecnologia
 
-Quilometragem inicial (KM inicial)
+React, TanStack Start e Router, Tailwind CSS, Radix UI, Framer Motion, Leaflet, jsPDF, html5-qrcode, Supabase (autenticação e banco) e Cloudflare Workers para a publicação.
 
-Local de saída
+## 🚀 Como rodar
 
-*Retorno da viatura:*
-
-Data do retorno
-
-Quilometragem final (KM final)
-
-Local onde a viatura ficará estacionada.
-
-*3- Localização da Viatura;*
-
-O sistema deverá registrar o local onde a viatura se encontra estacionada ao final de cada utilização (pode ser criado um opcional para informar o local de estacionamento).
-
-*4- Controle de Abastecimentos;*
-
-Data do abastecimento (dia da semana e horário) : 
-
-Viatura
-
-Condutor
-
-Quantidade de litros abastecidos
-
-Valor total do abastecimento (R$)
-
-*RESUMO:*
-
-*Registro individual por viatura*
-
-*Histórico de utilização (saídas e retornos)*
-
-*Controle de quilometragem (KM inicial e final)*
-
-*Registro de abastecimentos vinculado à viatura*
-
-*Interface simples e de fácil preenchimento no celular*
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://easypatrol.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/fcfea48e-312a-42bf-88ed-75ea63137efa).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install          # ou: npm install
+bun run dev          # ou: npm run dev
 ```
+
+Defina as variáveis do seu projeto Supabase (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_SUPABASE_PROJECT_ID`) em um arquivo `.env` local.
+
+## 📄 Documentos
+
+O pedido original do produto está em [`docs/PROMPT-ORIGINAL.md`](docs/PROMPT-ORIGINAL.md).
+
+---
+
+## 🤝 Quer um sistema assim para o seu negócio?
+
+Este projeto faz parte do portfólio da **BR Intelligence**: sistemas sob medida, agentes de IA que atendem no WhatsApp e sites feitos para vender. O foco são empresas e clínicas que querem atender melhor, perder menos clientes e ganhar tempo.
+
+- 🌐 **Site:** https://br-intelligence.vercel.app
+- 💼 **Mais projetos:** https://github.com/bbrunno18
+- 📍 **Brasília/DF**, com atendimento para todo o Brasil
+
+> Tem uma ideia, um processo manual que cansa ou um atendimento que perde cliente? Chame a gente e vamos transformar isso em sistema.
+
+<sub>Criado por **Brunno Almeida** · BR Intelligence</sub>

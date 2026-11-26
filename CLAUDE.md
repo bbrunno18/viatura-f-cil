@@ -8,7 +8,7 @@ Contexto de engenharia, arquitetura, comandos e regras de negócio para assistê
 * **Nome do Sistema:** Easy Patrol. A seção (ex.: COLOG) é opcional e só aparece se o administrador preencher em Admin > Identificação da seção (tabela `app_settings`, chave `secao_nome`).
 * **Organização:** Ministério da Justiça e Segurança Pública (MJSP)
 * **Objetivo:** Gestão operacional mobile-first de viaturas oficiais: controle de saídas e retornos, checklists de vistoria, assinaturas digitais com geração de Termo de Responsabilidade em PDF, controle de abastecimentos, manutenções, multas, incidentes/avarias e geolocalização.
-* **Administrador Master:** `brunno.almeida@mj.gov.br` (acesso irrestrito e aprovação de usuários).
+* **Administrador Master:** conta master definida em `src/lib/auth.tsx` (acesso irrestrito e aprovação de usuários).
 
 ---
 
@@ -106,7 +106,7 @@ SUPABASE_PROJECT_ID="ecdwhafgltsfikfumyto"
 ## 5. Modelagem de Dados e Permissões
 
 ### Papéis de Acesso (`user_roles`)
-* `master`: Administrador Máximo (`brunno.almeida@mj.gov.br`). Pode promover/rebaixar admins e condutores, aprovar novos cadastros, editar quilometragens e visualizar toda a auditoria.
+* `master`: Administrador Máximo (conta master definida em `src/lib/auth.tsx`). Pode promover/rebaixar admins e condutores, aprovar novos cadastros, editar quilometragens e visualizar toda a auditoria.
 * `admin`: Administrador setorial. Aprova checklists, adiciona condutores e gerencia veículos da sua secretaria.
 * `user` / condutor: Utilizador operacional. Registra saídas, retornos, abastecimentos e assina termos digitais.
 * Aprovação: Todo novo cadastro inicia com `aprovado = false` na tabela `profiles` até aprovação no painel Admin.
@@ -157,7 +157,7 @@ SUPABASE_PROJECT_ID="ecdwhafgltsfikfumyto"
 ## 9. QR Code das viaturas e primeiro acesso
 * Admin gera/imprime o QR em Viaturas (ícone QR). O QR aponta para `/app/saida?viaturaId=<id>&qr=1`; a saída só abre após escanear (scanner `html5-qrcode` no app ou câmera do celular). Admin/master pode escolher manualmente. A trava é só no app (o banco não valida).
 * Contas com `user_metadata.must_change_password = true` são redirecionadas para `/trocar-senha` até definirem nova senha.
-* Único master automático no cadastro: `brunno.almeida@mj.gov.br` (ver `handle_new_user` e `src/lib/auth.tsx`). Cosme e Jorge são administradores (criados pelo master em Admin > Usuários > Adicionar usuário).
+* Único master automático no cadastro: conta master definida em `src/lib/auth.tsx` (ver `handle_new_user` e `src/lib/auth.tsx`). Cosme e Jorge são administradores (criados pelo master em Admin > Usuários > Adicionar usuário).
 * Adicionar usuário: Admin > Usuários > "Adicionar usuário" chama a função `admin_criar_usuario` (SECURITY DEFINER). Cria a conta já aprovada, com senha provisória e `must_change_password`. Admin cria só "usuário"; criar "administrador" exige Master. Migração: `20261117100000_app_settings_e_criar_usuario.sql` (já aplicada no banco do Lovable Cloud).
 * Admin-only no cliente: esperar `loading` do `useAuth` (ele só termina depois de carregar os papéis); antes disso `isAdmin` é false e a página redirecionava.
 

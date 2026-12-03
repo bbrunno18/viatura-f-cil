@@ -13,6 +13,7 @@ interface AuthContextValue {
   orgId: string | null;
   orgNome: string | null;
   orgLogo: string | null;
+  aceiteVersao: string | null;
   profileLoaded: boolean;
   loading: boolean;
   signOut: () => Promise<void>;
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [orgId, setOrgId] = useState<string | null>(null);
   const [orgNome, setOrgNome] = useState<string | null>(null);
   const [orgLogo, setOrgLogo] = useState<string | null>(null);
+  const [aceiteVersao, setAceiteVersao] = useState<string | null>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -46,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setOrgId(null);
         setOrgNome(null);
         setOrgLogo(null);
+        setAceiteVersao(null);
         setProfileLoaded(false);
       }
     });
@@ -82,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function loadProfile(uid: string, email?: string | null) {
     const [rolesRes, profRes] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase.from("profiles").select("aprovado, org_id").eq("id", uid).maybeSingle(),
+      (supabase as any).from("profiles").select("aprovado, org_id, aceite_termos_versao").eq("id", uid).maybeSingle(),
     ]);
     const roles = rolesRes.data ?? [];
     const emailIsMaster = (email ?? "").trim().toLowerCase() === MASTER_EMAIL;
@@ -91,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsMaster(master);
     setIsAdmin(admin);
     setAprovado(master || admin || !!profRes.data?.aprovado);
+    setAceiteVersao(profRes.data?.aceite_termos_versao ?? null);
     const oid = profRes.data?.org_id ?? null;
     setOrgId(oid);
     if (oid) {
@@ -107,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user, session, isAdmin, isMaster, aprovado, orgId, orgNome, orgLogo, profileLoaded, loading,
+        user, session, isAdmin, isMaster, aprovado, orgId, orgNome, orgLogo, aceiteVersao, profileLoaded, loading,
         signOut: async () => { await supabase.auth.signOut(); },
         refreshProfile: async () => { if (user) await loadProfile(user.id); },
       }}

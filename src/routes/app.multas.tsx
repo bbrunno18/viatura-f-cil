@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { todayLocal, formatDateBR } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/multas")({
   component: Multas,
@@ -58,7 +59,7 @@ function Multas() {
       registrado_por: user?.id,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Multa registrada");
     setOpen(false);
     setForm({ ...form, descricao: "", local: "", valor: "", observacao: "" });

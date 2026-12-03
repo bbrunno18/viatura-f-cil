@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import { maskCPF } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 import type { ChecklistItem } from "@/components/ChecklistForm";
 
@@ -38,7 +39,7 @@ export async function gerarEArmazenarTermo(t: TermoData): Promise<string> {
 
   block("Viatura", `${t.viatura.modelo} — ${t.viatura.cor}${t.viatura.placa ? ` (${t.viatura.placa})` : ""}`);
   block("Condutor", t.condutor.nome);
-  block("CPF", t.condutor.cpf);
+  block("CPF", maskCPF(t.condutor.cpf));
   if (t.condutor.cnh_numero) block("CNH", t.condutor.cnh_numero);
   block("Data/hora de saída", new Date(t.dataSaida).toLocaleString("pt-BR"));
   block("Local de saída", t.localSaida);
@@ -90,12 +91,14 @@ export async function gerarEArmazenarTermo(t: TermoData): Promise<string> {
   y += 80;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.text(`${t.condutor.nome} — CPF ${t.condutor.cpf}`, 50, y);
+  doc.text(`${t.condutor.nome} — CPF ${maskCPF(t.condutor.cpf)}`, 50, y);
   y += 12;
   doc.text(`Documento gerado em ${new Date().toLocaleString("pt-BR")}`, 50, y);
 
   const blob = doc.output("blob");
-  const path = `${t.utilizacaoId}/termo-saida.pdf`;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sessão expirada");
+  const path = `${user.id}/termos/${t.utilizacaoId}.pdf`;
   const { error } = await supabase.storage
     .from("utilizacoes")
     .upload(path, blob, { contentType: "application/pdf", upsert: true });

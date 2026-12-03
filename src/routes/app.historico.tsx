@@ -41,7 +41,7 @@ function Historico() {
 
       <div>
         <Select value={filterViatura} onValueChange={setFilterViatura}>
-          <SelectTrigger><SelectValue/></SelectTrigger>
+          <SelectTrigger aria-label="Filtrar por viatura"><SelectValue/></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas as viaturas</SelectItem>
             {viaturas?.map((v) => (

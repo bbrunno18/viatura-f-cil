@@ -49,6 +49,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:text-foreground focus:shadow-elegant">
+        Pular para o conteúdo
+      </a>
       <header className="bg-gradient-hero bg-hero-pattern text-sidebar-foreground safe-top sticky top-0 z-30 shadow-elegant border-b border-accent/30">
         <div className="max-w-2xl mx-auto px-3 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           {/* Esquerda: logo da empresa */}
@@ -57,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               "h-11 w-11 shrink-0 rounded-xl flex items-center justify-center overflow-hidden ring-1 ring-accent/50 shadow-card",
               orgLogo && "bg-white p-1",
             )}>
-              <img src={orgLogo || logoEP} alt={orgNome || "Easy Patrol"} className={cn("h-full w-full", orgLogo ? "object-contain" : "object-cover")} />
+              <img src={orgLogo || logoEP} alt="" className={cn("h-full w-full", orgLogo ? "object-contain" : "object-cover")} />
             </div>
             <div className="min-w-0 leading-tight">
               <div className="truncate font-display font-bold text-sm">{orgNome || "Easy Patrol"}</div>
@@ -91,11 +94,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {isDark ? <Sun className="h-5 w-5"/> : <Moon className="h-5 w-5"/>}
             </Button>
-            <Link to="/app/preferencias" aria-label="Preferências">
-              <Button size="icon" variant="ghost" className="h-9 w-9 text-sidebar-foreground hover:bg-sidebar-accent">
-                <Settings className="h-5 w-5" />
-              </Button>
-            </Link>
+            <Button asChild size="icon" variant="ghost" className="h-9 w-9 text-sidebar-foreground hover:bg-sidebar-accent">
+              <Link to="/app/preferencias" aria-label="Preferências">
+                <Settings className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </Button>
             <Button
               size="icon"
               variant="ghost"
@@ -121,7 +124,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main */}
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-5 pb-32">
+      <main id="conteudo" tabIndex={-1} className="flex-1 outline-none max-w-2xl mx-auto w-full px-4 py-5 pb-32">
         {children}
         <div className="mt-10 flex items-center justify-center gap-2 text-muted-foreground">
           <img src={logoEP} alt="" className="h-5 w-5 rounded-md" />

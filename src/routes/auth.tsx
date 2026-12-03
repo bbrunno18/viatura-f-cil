@@ -12,6 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { msgErro } from "@/lib/erros";
+import { VERSAO_TERMOS } from "@/lib/legal";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -19,7 +23,7 @@ export const Route = createFileRoute("/auth")({
 
 const loginSchema = z.object({
   email: z.string().trim().email("E-mail inválido").max(255),
-  password: z.string().min(6, "Mínimo de 6 caracteres").max(100),
+  password: z.string().min(8, "Mínimo de 8 caracteres").max(100),
 });
 const signupSchema = loginSchema.extend({
   nome: z.string().trim().min(2, "Informe seu nome").max(100),
@@ -50,7 +54,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword(parsed.data);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Bem-vindo de volta");
     navigate({ to: "/app" });
   }
@@ -65,6 +69,7 @@ function AuthPage() {
       codigo: fd.get("codigo"),
     });
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (fd.get("aceite") !== "on") return toast.error("Para criar a conta, leia e aceite a Política de Privacidade e os Termos de Uso.");
     setBusy(true);
     const { data: valido } = await (supabase as any).rpc("codigo_empresa_valido", { _codigo: parsed.data.codigo });
     if (!valido) {
@@ -76,11 +81,11 @@ function AuthPage() {
       password: parsed.data.password,
       options: {
         emailRedirectTo: `${window.location.origin}/app`,
-        data: { nome: parsed.data.nome, codigo_empresa: parsed.data.codigo.toUpperCase() },
+        data: { nome: parsed.data.nome, codigo_empresa: parsed.data.codigo.toUpperCase(), aceite_termos_versao: VERSAO_TERMOS },
       },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Conta criada! Aguarde aprovação do administrador para utilizar o app.");
     navigate({ to: "/app" });
   }
@@ -95,13 +100,13 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Se o email estiver cadastrado, você receberá o link de redefinição.");
     setMode("auth");
   }
 
   return (
-    <div className="min-h-screen bg-gradient-hero bg-hero-pattern flex flex-col">
+    <main id="conteudo" className="min-h-screen bg-gradient-hero bg-hero-pattern flex flex-col">
       <div className="flex-1 flex items-center justify-center p-5 safe-top">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -181,7 +186,17 @@ function AuthPage() {
                     </div>
                     <div>
                       <Label htmlFor="password-s">Senha</Label>
-                      <Input id="password-s" name="password" type="password" autoComplete="new-password" minLength={6} required />
+                      <Input id="password-s" name="password" type="password" autoComplete="new-password" minLength={8} required />
+                      <p className="mt-1 text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Checkbox id="aceite" name="aceite" className="mt-0.5" required />
+                      <Label htmlFor="aceite" className="text-xs font-normal leading-snug">
+                        Li e aceito a{" "}
+                        <Link to="/privacidade" target="_blank" className="font-medium text-primary underline">Política de Privacidade</Link>{" "}
+                        e os{" "}
+                        <Link to="/termos" target="_blank" className="font-medium text-primary underline">Termos de Uso</Link>.
+                      </Label>
                     </div>
                     <Button type="submit" className="w-full h-12 text-base font-semibold bg-gradient-primary shadow-card press" disabled={busy}>
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Criar conta"}
@@ -195,12 +210,16 @@ function AuthPage() {
             )}
           </div>
 
-          <p className="text-center text-xs text-sidebar-foreground/60 mt-6">
+          <p className="text-center text-xs text-sidebar-foreground/90 mt-6">
             Acesso restrito ao pessoal autorizado
           </p>
+          <nav aria-label="Documentos legais" className="mt-2 flex justify-center gap-4 text-xs">
+            <Link to="/privacidade" className="text-sidebar-foreground underline">Privacidade</Link>
+            <Link to="/termos" className="text-sidebar-foreground underline">Termos de Uso</Link>
+          </nav>
           <DevCredit className="mt-4 text-sidebar-foreground" />
         </motion.div>
       </div>
-    </div>
+    </main>
   );
 }

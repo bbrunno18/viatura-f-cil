@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -41,8 +43,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", sans-serif;
 }
 
 :root {
@@ -68,13 +70,13 @@
   --accent-foreground: oklch(0.18 0.04 250);
 
   --muted: oklch(0.95 0.015 250);
-  --muted-foreground: oklch(0.5 0.03 255);
+  --muted-foreground: oklch(0.45 0.03 255);
 
-  --success: oklch(0.65 0.16 150);
+  --success: oklch(0.5 0.14 150);
   --success-foreground: oklch(0.98 0.01 150);
   --warning: oklch(0.78 0.15 70);
   --warning-foreground: oklch(0.2 0.05 70);
-  --destructive: oklch(0.6 0.22 25);
+  --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.98 0.01 25);
 
   --border: oklch(0.9 0.015 250);
@@ -146,6 +148,10 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.7 0.14 258);
+  --warning-foreground: oklch(0.86 0.13 75);
+  --destructive: oklch(0.7 0.19 25);
+  --destructive-foreground: oklch(0.14 0.03 252);
+  --success: oklch(0.72 0.16 150);
 }
 
 @layer base {

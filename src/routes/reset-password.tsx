@@ -7,13 +7,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/reset-password")({
   component: ResetPassword,
 });
 
 const schema = z.object({
-  password: z.string().min(6, "Mínimo de 6 caracteres").max(100),
+  password: z.string().min(8, "Mínimo de 8 caracteres").max(100),
 });
 
 function ResetPassword() {
@@ -30,7 +31,7 @@ function ResetPassword() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Senha redefinida com sucesso");
     navigate({ to: "/app" });
   }
@@ -49,11 +50,11 @@ function ResetPassword() {
           <form onSubmit={handle} className="space-y-4">
             <div>
               <Label htmlFor="password">Nova senha</Label>
-              <Input id="password" name="password" type="password" minLength={6} required />
+              <Input id="password" name="password" type="password" minLength={8} required />
             </div>
             <div>
               <Label htmlFor="confirm">Confirmar senha</Label>
-              <Input id="confirm" name="confirm" type="password" minLength={6} required />
+              <Input id="confirm" name="confirm" type="password" minLength={8} required />
             </div>
             <Button type="submit" className="w-full h-11 bg-gradient-primary" disabled={busy}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Redefinir senha"}

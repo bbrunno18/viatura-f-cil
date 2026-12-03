@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { nowLocalInput, parsePositiveDecimal } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/abastecimentos/novo")({
   component: NovoAbastecimento,
@@ -54,7 +55,7 @@ function NovoAbastecimento() {
       registrado_por: user!.id,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Abastecimento registrado");
     navigate({ to: "/app/abastecimentos" });
   }

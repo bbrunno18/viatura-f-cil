@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDateTime, nowLocalInput } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/incidentes")({
   component: IncidentesPage,
@@ -40,7 +41,7 @@ function IncidentesPage() {
       await supabase.storage.from("incidentes").remove(fotos);
     }
     const { error } = await supabase.from("incidentes").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Incidente removido");
     qc.invalidateQueries({ queryKey: ["incidentes"] });
   }
@@ -186,7 +187,7 @@ function NovoIncidenteDialog({ onCreated }: { onCreated: () => void }) {
       setOpen(false);
       onCreated();
     } catch (e: any) {
-      toast.error(e.message ?? "Erro ao registrar");
+      toast.error(msgErro(e, "Erro ao registrar"));
     } finally {
       setBusy(false);
     }

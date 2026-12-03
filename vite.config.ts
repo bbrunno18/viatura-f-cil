@@ -6,4 +6,14 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig();
+export default defineConfig({
+  vite: {
+    // Segurança: o navegador (F12) não deve receber código-fonte original nem logs internos.
+    build: { sourcemap: false },
+    esbuild: {
+      legalComments: "none",
+      drop: ["debugger"],
+      pure: ["console.log", "console.debug", "console.info", "console.trace"],
+    },
+  },
+});

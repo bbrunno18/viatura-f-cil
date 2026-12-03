@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 
 import { parseDateOnly, formatDateBR } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 export const Route = createFileRoute("/app/documentos")({
   component: Documentos,
 });
@@ -43,9 +44,11 @@ function Documentos() {
     const { data: { user } } = await supabase.auth.getUser();
     let arquivo_url: string | null = null;
     if (arquivo) {
-      const path = `${form.viatura_id}/${Date.now()}-${arquivo.name}`;
-      const { error: upErr } = await supabase.storage.from("documentos").upload(path, arquivo);
-      if (upErr) { setBusy(false); return toast.error(upErr.message); }
+      if (!user) { setBusy(false); return toast.error("Sessão expirada. Entre novamente."); }
+      const ext = arquivo.type === "application/pdf" ? "pdf" : arquivo.type === "image/png" ? "png" : "jpg";
+      const path = `${user.id}/${form.viatura_id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("documentos").upload(path, arquivo, { contentType: arquivo.type });
+      if (upErr) { setBusy(false); return toast.error(msgErro(upErr)); }
       arquivo_url = path;
     }
     const { error } = await supabase.from("documentos_viatura").insert({
@@ -58,7 +61,7 @@ function Documentos() {
       registrado_por: user?.id,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Documento cadastrado");
     setOpen(false);
     setForm({ viatura_id: "", tipo: "CRLV", numero: "", validade: "", observacao: "" });

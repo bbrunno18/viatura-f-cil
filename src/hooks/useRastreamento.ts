@@ -27,7 +27,7 @@ export function useRastreamento() {
   const { data: aberta } = useQuery({
     queryKey: ["minha-saida-aberta", user?.id],
     enabled: !!user,
-    refetchInterval: 10000,
+    refetchInterval: 30000,
     queryFn: async () => {
       const { data } = await supabase
         .from("utilizacoes")

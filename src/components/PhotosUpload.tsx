@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { msgErro } from "@/lib/erros";
+import { useAuth } from "@/lib/auth";
+import { extDoTipo } from "@/components/PhotoUpload";
 
 interface Props {
   values: string[];
@@ -17,8 +20,10 @@ interface Props {
 export function PhotosUpload({ values, onChange, folder, label = "Fotos", max = 6, bucket = "utilizacoes" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
 
   async function handleFiles(files: FileList) {
+    if (!user) return toast.error("Sessão expirada. Entre novamente.");
     const slots = max - values.length;
     if (slots <= 0) return toast.error(`Máximo de ${max} fotos`);
     const list = Array.from(files).slice(0, slots);
@@ -27,14 +32,14 @@ export function PhotosUpload({ values, onChange, folder, label = "Fotos", max = 
     for (const file of list) {
       if (!file.type.startsWith("image/")) continue;
       if (file.size > 8 * 1024 * 1024) {
-        toast.error(`${file.name}: máximo 8MB`);
+        toast.error("Imagem muito grande: máximo 8MB");
         continue;
       }
-      const ext = file.name.split(".").pop() ?? "jpg";
-      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const ext = extDoTipo(file.type);
+      const path = `${user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error } = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type });
       if (error) {
-        toast.error(error.message);
+        toast.error(msgErro(error));
         continue;
       }
       const { data: signed } = await supabase.storage.from(bucket).createSignedUrl(path, 60 * 60 * 24 * 365);

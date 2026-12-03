@@ -36,7 +36,7 @@ export function GpsCapture({
       },
       (err) => {
         setBusy(false);
-        toast.error(err.message || "Falha ao capturar GPS");
+        toast.error("Falha ao capturar GPS. Verifique a permissão de localização.");
       },
       { enableHighAccuracy: true, timeout: 15000 },
     );

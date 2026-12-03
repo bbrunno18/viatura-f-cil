@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { logAction } from "@/lib/audit";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/reservas")({
   component: Reservas,
@@ -54,7 +55,7 @@ function Reservas() {
     };
     const { data: ins, error } = await supabase.from("reservas").insert(payload).select("id").single();
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     await logAction("reserva.criar", { tabela: "reservas", registro_id: ins.id, detalhes: payload });
     toast.success("Reserva agendada");
     setOpen(false); setVid(""); setCid(""); setInicio(""); setFim(""); setObs("");
@@ -64,7 +65,7 @@ function Reservas() {
   async function cancelar(id: string) {
     if (!confirm("Cancelar esta reserva?")) return;
     const { error } = await supabase.from("reservas").update({ status: "cancelada" }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     await logAction("reserva.cancelar", { tabela: "reservas", registro_id: id });
     toast.success("Reserva cancelada");
     qc.invalidateQueries({ queryKey: ["reservas"] });

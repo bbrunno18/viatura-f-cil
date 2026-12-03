@@ -178,3 +178,24 @@ SUPABASE_PROJECT_ID="ecdwhafgltsfikfumyto"
 * Cada empresa tem sua logo em `organizacoes.logo_url` (bucket público `logos-empresas`, caminho `<org_id>/logo-<timestamp>.<ext>`). Só o Master envia/troca/remove, em Admin > Empresas clientes ("Enviar logo"). PNG/JPG/WEBP/SVG, até 2 MB.
 * `useAuth` expõe `orgLogo`; o `AppShell` mostra a logo da empresa à esquerda e os selos ADMIN/perfil centralizados. Sem logo (ou Master sem empresa), cai no ícone + nome Easy Patrol. A marca Easy Patrol fica no rodapé e no login.
 * Migração `20261119090000_logo_empresa.sql` (já aplicada no banco).
+
+
+## 13. Privacidade e LGPD
+* Textos: `/privacidade` e `/termos` (públicos). Versão vigente em `src/lib/legal.ts` (`VERSAO_TERMOS`); ao mudar os textos de forma relevante, altere a versão e todos precisarão aceitar de novo em `/aceite`.
+* Aceite: cadastro tem caixa **desmarcada** + metadado `aceite_termos_versao` (gravado por `handle_new_user` em `profiles.aceite_termos_em/versao`). O layout `/app` redireciona a `/aceite` quem não aceitou a versão atual. Contas criadas pelo admin aceitam no primeiro acesso.
+* Saída de viatura: aviso de localização com ciência obrigatória (`app.saida.tsx`). Posição ao vivo é apagada no retorno (gatilho `trg_limpar_posicao_retorno`).
+* Sem cookies de terceiros, analytics ou anúncios. Fontes self-hosted (`@fontsource-variable/*`); só o mapa chama o OpenStreetMap. Não adicionar SDKs de rastreamento sem atualizar a Política e a CSP.
+* CPF aparece mascarado nas telas (`maskCPF`); exportações de admin e Termo PDF usam o CPF mascarado/completo conforme o caso. Canal de privacidade em `legal.ts`. Os textos legais precisam de revisão de advogado.
+* Senhas: mínimo de 8 caracteres (cadastro, redefinição, admin_criar_usuario).
+
+## 14. Segurança
+* Migração `20261203140000_seguranca_privacidade.sql` (aplicada no banco): trava de `profiles` (WITH CHECK + gatilho `proteger_perfil`: usuário não muda `aprovado`/`org_id`/e-mail), storage isolado por empresa (primeira pasta do caminho = id do usuário que enviou; `storage_pasta_visivel`), revogação de tabelas/funções para `anon` (exceto `codigo_empresa_valido`), limites de tamanho/tipo dos buckets.
+* Caminho de upload: `<user_id>/<pasta>/<arquivo>`; extensão vem do MIME, não do nome. Termo PDF em `<user_id>/termos/<utilizacao>.pdf`.
+* Cabeçalhos: `src/start.ts` (middleware) aplica CSP (só em produção), HSTS, nosniff, Permissions-Policy, COOP, frame-ancestors (Lovable preview liberado). Ao integrar novo serviço externo, ajuste `connect-src`/`img-src`.
+* F12/DevTools não pode ser bloqueado; a defesa é: nada secreto no bundle (só chave anon), RLS no banco, sem source maps (`vite.config.ts`), `console.log/debug/info` removidos no build e erros traduzidos por `src/lib/erros.ts` (`msgErro`). Nunca exibir `error.message` cru ao usuário.
+* `.env` versionado contém só chaves públicas (URL e anon key). Nunca commitar service role.
+
+## 15. Limites de uso e registro de consumo
+* Migração `20261203150000_limites_consumo.sql` (aplicada no banco): colunas `max_usuarios`, `max_viaturas`, `quota_storage_mb` em `organizacoes`; tabela `consumo_diario` (uploads/posições por empresa e dia); gatilhos que bloqueiam excesso de viaturas, usuários, armazenamento (cota por empresa + 150 arquivos/dia por usuário) e limitam gravação de posição a 1 por 10 s; RPC `consumo_resumo()` (Master).
+* Polling de saída aberta a cada 30 s; GPS grava no máx. a cada ~15 s.
+* Observação: estas alterações foram aplicadas direto no banco (fora de `drizzle/migrations` do Lovable). Os arquivos em `supabase/migrations` servem de documentação/reaplicação; todas são idempotentes.

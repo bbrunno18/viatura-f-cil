@@ -16,9 +16,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatBRL, formatCPF, formatDateTime, weekday, todayLocal } from "@/lib/format";
+import { formatBRL, formatCPF, maskCPF, formatDateTime, weekday, todayLocal } from "@/lib/format";
 import { AddUsuarioDialog } from "@/components/AddUsuarioDialog";
 import { useSecao } from "@/hooks/useSecao";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/admin")({
   component: AdminPanel,
@@ -68,13 +69,13 @@ function AdminPanel() {
 
   async function aprovar(id: string) {
     const { error } = await supabase.from("profiles").update({ aprovado: true }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Usuário aprovado");
     qc.invalidateQueries({ queryKey: ["admin-all"] });
   }
   async function rejeitar(id: string) {
     const { error } = await supabase.from("profiles").update({ aprovado: false }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Aprovação revogada");
     qc.invalidateQueries({ queryKey: ["admin-all"] });
   }
@@ -82,11 +83,11 @@ function AdminPanel() {
     if (!isMaster) return toast.error("Apenas o Master pode alterar papéis.");
     if (role === "admin") {
       const { error } = await supabase.from("user_roles").insert({ user_id: id, role: "admin" });
-      if (error && !error.message.includes("duplicate")) return toast.error(error.message);
+      if (error && !error.message.includes("duplicate")) return toast.error(msgErro(error));
       toast.success("Promovido a admin");
     } else {
       const { error } = await supabase.from("user_roles").delete().eq("user_id", id).eq("role", "admin");
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(msgErro(error));
       toast.success("Admin removido");
     }
     qc.invalidateQueries({ queryKey: ["admin-all"] });
@@ -396,7 +397,7 @@ function AdminPanel() {
                 {data?.condutores.map((c: any) => (
                   <TableRow key={c.id}>
                     <TableCell className="text-sm">{c.nome}</TableCell>
-                    <TableCell className="text-sm">{formatCPF(c.cpf)}</TableCell>
+                    <TableCell className="text-sm">{maskCPF(c.cpf)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -420,7 +421,7 @@ function EditUtilDialog({ row, onSaved }: { row: any; onSaved: () => void }) {
     if (kmFim) payload.km_final = Number(kmFim);
     const { error } = await supabase.from("utilizacoes").update(payload).eq("id", row.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Atualizado");
     setOpen(false);
     onSaved();
@@ -456,7 +457,7 @@ function EditAbastDialog({ row, onSaved }: { row: any; onSaved: () => void }) {
     const { error } = await supabase.from("abastecimentos")
       .update({ litros: Number(litros), valor_total: Number(valor) }).eq("id", row.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Atualizado");
     setOpen(false);
     onSaved();

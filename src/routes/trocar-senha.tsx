@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/trocar-senha")({
   component: TrocarSenha,
@@ -40,7 +41,7 @@ function TrocarSenha() {
       data: { must_change_password: false },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Senha alterada com sucesso");
     navigate({ to: "/app" });
   }

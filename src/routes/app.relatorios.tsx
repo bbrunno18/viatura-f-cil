@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { ChevronLeft, FileDown, FileSpreadsheet } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, CartesianGrid } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,7 +16,21 @@ export const Route = createFileRoute("/app/relatorios")({
 
 const COLORS = ["#283c78", "#c89b3c", "#3b8a5e", "#b53a3a", "#6c5ce7"];
 
+// O Recharts deixa o gráfico focável e com papéis sem rótulo; o gráfico é decorativo
+// (os mesmos números aparecem nas listas/exports), então saímos da ordem de tabulação.
+function useGraficoDecorativo() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      ref.current?.querySelectorAll("[tabindex]").forEach((n) => n.setAttribute("tabindex", "-1"));
+    }, 800);
+    return () => clearTimeout(t);
+  });
+  return ref;
+}
+
 function Relatorios() {
+  const pizzaRef = useGraficoDecorativo();
   const { secao } = useSecao();
   const appName = secao ? `Easy Patrol ${secao}` : "Easy Patrol";
   const { data } = useQuery({
@@ -121,7 +136,7 @@ function Relatorios() {
 
       <Card className="p-4 shadow-card">
         <div className="text-sm font-semibold mb-3">Saídas por mês</div>
-        <div style={{ width: "100%", height: 220 }}>
+        <div role="img" aria-label="Gráfico de barras: saídas por mês" style={{ width: "100%", height: 220 }}>
           <ResponsiveContainer>
             <BarChart data={porMes}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -137,7 +152,7 @@ function Relatorios() {
       <div className="grid sm:grid-cols-2 gap-4">
         <Card className="p-4 shadow-card">
           <div className="text-sm font-semibold mb-3">Utilizações por viatura</div>
-          <div style={{ width: "100%", height: 220 }}>
+          <div role="img" aria-label="Gráfico de barras: utilizações por viatura" style={{ width: "100%", height: 220 }}>
             <ResponsiveContainer>
               <BarChart data={porViatura} layout="vertical">
                 <XAxis type="number" fontSize={11}/>
@@ -151,16 +166,16 @@ function Relatorios() {
 
         <Card className="p-4 shadow-card">
           <div className="text-sm font-semibold mb-3">Custo de combustível por viatura</div>
-          <div style={{ width: "100%", height: 220 }}>
-            <ResponsiveContainer>
-              <PieChart>
+          <div role="img" aria-label="Gráfico de pizza: custo de combustível por viatura" style={{ width: "100%", height: 220 }}>
+            <div ref={pizzaRef} aria-hidden="true" style={{ width: "100%", height: "100%" }}><ResponsiveContainer>
+              <PieChart accessibilityLayer={false} tabIndex={-1}>
                 <Pie data={custoPorViatura} dataKey="value" nameKey="name" outerRadius={80} label={(e) => `R$ ${e.value}`}>
-                  {custoPorViatura.map((_, i) => (<Cell key={i} fill={COLORS[i % COLORS.length]} />))}
+                  {custoPorViatura.map((_, i) => (<Cell key={i} role="presentation" fill={COLORS[i % COLORS.length]} />))}
                 </Pie>
                 <Legend wrapperStyle={{ fontSize: 11 }}/>
                 <Tooltip formatter={(v: any) => `R$ ${v}`} />
               </PieChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></div>
           </div>
         </Card>
       </div>

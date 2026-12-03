@@ -7,6 +7,7 @@ import { useOrganizacoes } from "@/hooks/useOrganizacoes";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { msgErro } from "@/lib/erros";
 
 /** Painel do Master: cadastra empresas clientes e mostra o código de cadastro de cada uma. */
 export function EmpresasPanel() {
@@ -22,7 +23,7 @@ export function EmpresasPanel() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase as any).rpc("admin_criar_organizacao", { _nome: nome.trim() });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Empresa cadastrada");
     setNome("");
     qc.invalidateQueries({ queryKey: ["organizacoes"] });
@@ -43,18 +44,18 @@ export function EmpresasPanel() {
     const ext = file.type.includes("svg") ? "svg" : file.type.includes("png") ? "png" : file.type.includes("webp") ? "webp" : "jpg";
     const path = `${orgId}/logo-${Date.now()}.${ext}`;
     const up = await supabase.storage.from("logos-empresas").upload(path, file, { contentType: file.type, upsert: true });
-    if (up.error) { setEnviando(null); return toast.error(up.error.message); }
+    if (up.error) { setEnviando(null); return toast.error(msgErro(up.error)); }
     const url = supabase.storage.from("logos-empresas").getPublicUrl(path).data.publicUrl;
     const { error } = await supabase.from("organizacoes").update({ logo_url: url }).eq("id", orgId);
     setEnviando(null);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Logo da empresa atualizada");
     qc.invalidateQueries({ queryKey: ["organizacoes"] });
   }
 
   async function removerLogo(orgId: string) {
     const { error } = await supabase.from("organizacoes").update({ logo_url: null }).eq("id", orgId);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Logo removida");
     qc.invalidateQueries({ queryKey: ["organizacoes"] });
   }

@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { logAction } from "@/lib/audit";
 
 import { parseDateOnly, formatDateBR } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 export const Route = createFileRoute("/app/manutencao")({
   component: Manutencao,
 });
@@ -56,7 +57,7 @@ function Manutencao() {
     };
     const { data: ins, error } = await supabase.from("manutencoes").insert(payload).select("id").single();
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     await logAction("manutencao.criar", { tabela: "manutencoes", registro_id: ins.id, detalhes: payload });
     toast.success("Manutenção registrada");
     setOpen(false);

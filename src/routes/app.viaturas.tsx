@@ -1,6 +1,7 @@
 // src/routes/app.viaturas.tsx
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
+import { msgErro } from "@/lib/erros";
 import {
   ChevronLeft,
   Car,
@@ -258,7 +259,7 @@ function StatPill({
   return (
     <div className={`flex-1 rounded-xl px-3 py-2 ${cls}`}>
       <div className="text-lg font-bold leading-none">{value}</div>
-      <div className="text-[11px] uppercase tracking-wide mt-1 opacity-80">
+      <div className="text-[11px] uppercase tracking-wide mt-1">
         {label}
       </div>
     </div>
@@ -536,7 +537,7 @@ function ViaturasAdmin() {
               Erro ao carregar viaturas
             </div>
             <div className="text-xs text-muted-foreground mt-1">
-              {(error as Error)?.message}
+              {msgErro(error)}
             </div>
           </div>
         </Card>

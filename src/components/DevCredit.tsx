@@ -8,7 +8,7 @@ export function DevCredit({ className = "" }: { className?: string }) {
         </svg>
         <span className="font-semibold text-[11px] text-foreground tracking-tight">BR Intelligence</span>
       </div>
-      <span className="opacity-80">
+      <span>
         Desenvolvido por <b>Brunno Almeida</b>
       </span>
     </div>

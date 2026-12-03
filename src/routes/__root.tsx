@@ -45,12 +45,6 @@ export const Route = createRootRoute({
       { rel: "icon", type: "image/svg+xml", href: "/logo.svg" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -79,7 +73,7 @@ function RootComponent() {
         defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } },
         queryCache: new QueryCache({
           onError: (error) => {
-            const msg = error instanceof Error ? error.message : "Erro ao carregar dados";
+            const msg = "Tente novamente em instantes.";
             toast.error("Não foi possível carregar os dados", { id: "query-error", description: msg });
           },
         }),

@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { ChecklistForm, buildEmptyChecklist, type ChecklistItem } from "@/components/ChecklistForm";
@@ -16,9 +17,10 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { PhotosUpload } from "@/components/PhotosUpload";
 import { SignaturePad } from "@/components/SignaturePad";
 import { gerarEArmazenarTermo } from "@/lib/termo";
-import { nowLocalInput, parseKm, parseDateOnly, formatDateBR } from "@/lib/format";
+import { nowLocalInput, maskCPF, parseKm, parseDateOnly, formatDateBR } from "@/lib/format";
 import { QrScanner } from "@/components/QrScanner";
 import { parseViaturaQr } from "@/lib/qr";
+import { msgErro } from "@/lib/erros";
 
 const searchSchema = z.object({
   // O roteador converte "1" em número na URL (?qr=1); coerce evita erro de validação.
@@ -42,6 +44,7 @@ function NovaSaida() {
   const [scanning, setScanning] = useState(false);
   const [manual, setManual] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [cienteGps, setCienteGps] = useState(false);
   const [vid, setVid] = useState(viaturaId ?? "");
   const [cid, setCid] = useState("");
   const [km, setKm] = useState("");
@@ -98,6 +101,7 @@ function NovaSaida() {
     if (!liberada) return toast.error("Escaneie o QR Code da viatura para continuar.");
     if (scannedId && vid !== scannedId) return toast.error("A viatura deve ser a do QR Code escaneado.");
     if (!vid || !cid || !km || !local || !data) return toast.error("Preencha todos os campos");
+    if (!cienteGps) return toast.error("Marque a ciência sobre o uso da localização para continuar.");
     const kmInicial = parseKm(km);
     if (kmInicial === null) return toast.error("Informe o KM inicial com números inteiros (sem negativo).");
     if (lists?.ocupadas.has(vid)) return toast.error("Esta viatura já está em uso");
@@ -125,7 +129,7 @@ function NovaSaida() {
 
     if (error || !inserted) {
       setBusy(false);
-      return toast.error(error?.message ?? "Falha ao registrar");
+      return toast.error(msgErro(error, "Falha ao registrar"));
     }
 
     // Generate termo
@@ -150,7 +154,7 @@ function NovaSaida() {
       });
     } catch (err) {
       toast.warning("Saída registrada, mas falha ao gerar termo PDF", {
-        description: (err as Error).message,
+        description: msgErro(err, "Gere o termo novamente pelo histórico."),
       });
     }
 
@@ -255,7 +259,7 @@ function NovaSaida() {
                 <SelectContent>
                   {lists?.condutores.map((c: any) => (
                     <SelectItem key={c.id} value={c.id} disabled={cnhVencida(c)}>
-                      {c.nome} — {c.cpf}{cnhVencida(c) ? " · CNH vencida" : ""}
+                      {c.nome} — {maskCPF(c.cpf)}{cnhVencida(c) ? " · CNH vencida" : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -299,8 +303,22 @@ function NovaSaida() {
 
           <SignaturePad value={assinatura} onChange={setAssinatura} label="Assinatura do condutor (termo)" />
 
+          <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs leading-relaxed">
+            <p>
+              <b>Localização:</b> enquanto esta saída estiver aberta, o app envia a posição do seu celular (com o app
+              aberto) para mostrar a viatura no mapa da sua empresa. Ao registrar o retorno, a posição ao vivo é apagada.
+            </p>
+            <div className="mt-2 flex items-start gap-2">
+              <Checkbox id="ciente-gps" checked={cienteGps} onCheckedChange={(v) => setCienteGps(v === true)} className="mt-0.5" />
+              <Label htmlFor="ciente-gps" className="text-xs font-normal leading-snug">
+                Estou ciente e de acordo.{" "}
+                <Link to="/privacidade" target="_blank" className="text-primary underline">Saiba mais</Link>
+              </Label>
+            </div>
+          </div>
+
           <Button type="submit" className="w-full h-11 bg-gradient-primary" disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar saída e gerar termo"}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-label="Enviando" /> : "Registrar saída e gerar termo"}
           </Button>
         </form>
       </Card>

@@ -15,6 +15,7 @@ import { ChecklistForm, buildEmptyChecklist, type ChecklistItem } from "@/compon
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { PhotosUpload } from "@/components/PhotosUpload";
 import { formatDateTime, nowLocalInput, parseKm } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/retorno/$viaturaId")({
   component: Retorno,
@@ -75,7 +76,7 @@ function Retorno() {
       })
       .eq("id", aberta.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Retorno registrado com checklist e assinatura");
     navigate({ to: "/app" });
   }

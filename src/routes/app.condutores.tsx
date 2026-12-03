@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatCPF, onlyDigits, parseDateOnly, isValidCPF, formatPhone } from "@/lib/format";
+import { formatCPF, maskCPF, onlyDigits, parseDateOnly, isValidCPF, formatPhone } from "@/lib/format";
+import { msgErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/app/condutores")({
   component: Condutores,
@@ -64,7 +65,7 @@ function Condutores() {
       cnh_validade: form.cnh_validade || null,
     });
     setBusy(false);
-    if (error) return toast.error(error.code === "23505" ? "CPF já cadastrado" : error.message);
+    if (error) return toast.error(error.code === "23505" ? "CPF já cadastrado" : msgErro(error));
     toast.success("Condutor cadastrado");
     setForm({ cpf: "", nome: "", telefone: "", cnh_numero: "", cnh_categoria: "B", cnh_validade: "" });
     qc.invalidateQueries({ queryKey: ["condutores"] });
@@ -84,22 +85,22 @@ function Condutores() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>CPF</Label>
-              <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: formatCPF(e.target.value) })} placeholder="000.000.000-00" inputMode="numeric"/>
+              <Label htmlFor="c-cpf">CPF</Label>
+              <Input id="c-cpf" value={form.cpf} onChange={(e) => setForm({ ...form, cpf: formatCPF(e.target.value) })} placeholder="000.000.000-00" inputMode="numeric"/>
             </div>
             <div>
-              <Label>Telefone</Label>
-              <Input value={form.telefone} onChange={(e) => setForm({ ...form, telefone: formatPhone(e.target.value) })} placeholder="(61) 99999-9999" inputMode="tel"/>
+              <Label htmlFor="c-tel">Telefone</Label>
+              <Input id="c-tel" value={form.telefone} onChange={(e) => setForm({ ...form, telefone: formatPhone(e.target.value) })} placeholder="(61) 99999-9999" inputMode="tel"/>
             </div>
           </div>
           <div>
-            <Label>Nome</Label>
-            <Input value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+            <Label htmlFor="c-nome">Nome</Label>
+            <Input id="c-nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
           </div>
           {isMaster && (
             <div>
-              <Label>Empresa</Label>
-              <select value={orgSel} onChange={(e) => setOrgSel(e.target.value)} className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
+              <Label htmlFor="c-emp">Empresa</Label>
+              <select id="c-emp" value={orgSel} onChange={(e) => setOrgSel(e.target.value)} className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
                 <option value="">Selecione…</option>
                 {empresas.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
               </select>
@@ -107,13 +108,13 @@ function Condutores() {
           )}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <Label>CNH</Label>
-              <Input value={form.cnh_numero} onChange={(e) => setForm({ ...form, cnh_numero: onlyDigits(e.target.value).slice(0, 11) })} inputMode="numeric" placeholder="11 dígitos"/>
+              <Label htmlFor="c-cnh">CNH</Label>
+              <Input id="c-cnh" value={form.cnh_numero} onChange={(e) => setForm({ ...form, cnh_numero: onlyDigits(e.target.value).slice(0, 11) })} inputMode="numeric" placeholder="11 dígitos"/>
             </div>
             <div>
-              <Label>Cat.</Label>
+              <Label htmlFor="c-cat">Cat.</Label>
               <Select value={form.cnh_categoria} onValueChange={(v) => setForm({ ...form, cnh_categoria: v })}>
-                <SelectTrigger><SelectValue/></SelectTrigger>
+                <SelectTrigger id="c-cat"><SelectValue/></SelectTrigger>
                 <SelectContent>
                   {["A","B","AB","C","D","E"].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
@@ -121,8 +122,8 @@ function Condutores() {
             </div>
           </div>
           <div>
-            <Label>Validade da CNH</Label>
-            <Input type="date" value={form.cnh_validade} onChange={(e) => setForm({ ...form, cnh_validade: e.target.value })}/>
+            <Label htmlFor="c-val">Validade da CNH</Label>
+            <Input id="c-val" type="date" value={form.cnh_validade} onChange={(e) => setForm({ ...form, cnh_validade: e.target.value })}/>
           </div>
           <Button type="submit" disabled={busy} className="w-full bg-gradient-primary h-10">
             {busy ? <Loader2 className="h-4 w-4 animate-spin"/> : "Cadastrar"}
@@ -150,7 +151,7 @@ function Condutores() {
                   <div className="min-w-0 flex-1">
                     <div className="font-medium truncate">{c.nome}</div>
                     <div className="text-xs text-muted-foreground">
-                      {formatCPF(c.cpf)}
+                      {maskCPF(c.cpf)}
                       {c.cnh_numero ? ` • CNH ${c.cnh_numero}` : ""}
                       {c.cnh_categoria ? ` (${c.cnh_categoria})` : ""}
                     </div>

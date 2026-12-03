@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { msgErro } from "@/lib/erros";
 
 const EMPTY = { nome: "", email: "", orgId: "", senha: "", perfil: "user" as "user" | "admin" };
 
@@ -48,7 +49,7 @@ export function AddUsuarioDialog() {
     const email = form.email.trim().toLowerCase();
     if (form.nome.trim().length < 2) return toast.error("Informe o nome do usuário.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast.error("E-mail inválido.");
-    if (form.senha.length < 6) return toast.error("A senha provisória deve ter pelo menos 6 caracteres.");
+    if (form.senha.length < 8) return toast.error("A senha provisória deve ter pelo menos 8 caracteres.");
     if (isMaster && !form.orgId) return toast.error("Selecione a empresa do usuário.");
     setBusy(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,7 +61,7 @@ export function AddUsuarioDialog() {
       _org_id: isMaster ? form.orgId : null,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(msgErro(error));
     toast.success("Usuário criado e aprovado");
     setCriado({ email, senha: form.senha, perfil: form.perfil });
     qc.invalidateQueries({ queryKey: ["admin-all"] });

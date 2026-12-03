@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { msgErro } from "@/lib/erros";
 
 type ViaturasTable = Database["public"]["Tables"]["viaturas"];
 
@@ -21,7 +22,7 @@ export function useViaturas() {
         .from("viaturas")
         .select("*")
         .order("modelo");
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(msgErro(error));
       return data ?? [];
     },
     staleTime: 2 * 60 * 1000, // 2 minutos de cache
@@ -36,13 +37,13 @@ export function useAddViatura() {
       const { error } = await supabase
         .from("viaturas")
         .insert({ ...payload, ativa: true });
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(msgErro(error));
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEY });
       toast.success("Viatura cadastrada com sucesso.");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) => toast.error(msgErro(err)),
   });
 }
 
@@ -58,13 +59,13 @@ export function useEditViatura() {
         .from("viaturas")
         .update(payload)
         .eq("id", id);
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(msgErro(error));
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEY });
       toast.success("Viatura atualizada com sucesso.");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) => toast.error(msgErro(err)),
   });
 }
 
@@ -77,12 +78,12 @@ export function useToggleViatura() {
         .from("viaturas")
         .update({ ativa: !ativa })
         .eq("id", id);
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(msgErro(error));
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEY });
       toast.success("Status atualizado.");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) => toast.error(msgErro(err)),
   });
 }

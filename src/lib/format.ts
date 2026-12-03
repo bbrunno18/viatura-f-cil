@@ -6,6 +6,13 @@ export function formatCPF(v: string) {
     .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 }
 
+// Mostra só o meio do CPF (***.456.789-**): suficiente para conferir, sem expor o número inteiro.
+export function maskCPF(v: string | null | undefined) {
+  const d = String(v ?? "").replace(/\D/g, "");
+  if (d.length !== 11) return v ? "***" : "";
+  return `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**`;
+}
+
 export function onlyDigits(v: string) {
   return v.replace(/\D/g, "");
 }
